@@ -42,7 +42,8 @@ Aplicación móvil de gestión de finanzas personales desarrollada en **Flutter*
 TrackCash/
 ├── app/          # Espacio reservado para el proyecto Flutter (pendiente de inicialización)
 ├── docs/
-│   └── SRS.md    # Especificación de Requisitos de Software (IEEE Std 830-1998, v2.0)
+│   ├── SRS.md    # Especificación de Requisitos de Software (IEEE Std 830-1998, v2.0)
+│   └── MER.md    # Modelo Entidad-Relación (MER) v1.0
 └── README.md     # Descripción general del proyecto
 ```
 
@@ -51,6 +52,8 @@ TrackCash/
 ## Documentación
 
 * [Especificación de Requisitos de Software (SRS v2.0)](docs/SRS.md) — Requisitos funcionales (`RF-01` a `RF-52`), requisitos no funcionales (`RNF-01` a `RNF-21`) y decisiones de migración a arquitectura *Local-First*.
+
+* [Modelo Entidad-Relación (MER) v1.0](docs/MER.md) — Modelo relacional completo para SQLite, incluyendo tablas, columnas, claves primarias, foráneas y restricciones.
 
 ---
 

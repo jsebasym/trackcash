@@ -54,8 +54,32 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON;');
+      // Garantiza que las categorías reservadas existan también en bases de
+      // datos creadas con versiones anteriores del esquema.
+      await _ensureSystemCategories();
     },
   );
+
+  Future<void> _ensureSystemCategories() async {
+    final now = DateTime.now();
+    await batch((batch) {
+      batch.insertAll(
+        categorias,
+        DbConstants.categoriasSistemaEgreso
+            .map(
+              (nombre) => CategoriasCompanion.insert(
+                nombre: nombre,
+                naturaleza: 'EGRESO',
+                esPredeterminada: const Value(true),
+                esSistema: const Value(true),
+                createdAt: now,
+              ),
+            )
+            .toList(),
+        mode: InsertMode.insertOrIgnore,
+      );
+    });
+  }
 
   Future<void> _createIndexes() async {
     const indexStatements = [
@@ -79,10 +103,7 @@ class AppDatabase extends _$AppDatabase {
     final now = DateTime.now();
 
     await into(configuracionApp).insert(
-      ConfiguracionAppCompanion.insert(
-        id: const Value(1),
-        updatedAt: now,
-      ),
+      ConfiguracionAppCompanion.insert(id: const Value(1), updatedAt: now),
     );
 
     await into(cuentas).insert(
@@ -164,30 +185,27 @@ class AppDatabase extends _$AppDatabase {
       b.insertAll(tiposTransaccion, transactionTypes);
     });
 
-    final seedCategories = [
-      // Egresos generales
-      'Alimentación',
-      'Transporte',
-      'Vivienda',
-      'Entretenimiento',
-      'Educación',
-      'Ropa',
-      'Servicios Públicos',
-    ].map(
-      (name) => CategoriasCompanion.insert(
-        nombre: name,
-        naturaleza: 'EGRESO',
-        esPredeterminada: const Value(true),
-        esSistema: const Value(false),
-        createdAt: now,
-      ),
-    );
+    final seedCategories =
+        [
+          // Egresos generales
+          'Alimentación',
+          'Transporte',
+          'Vivienda',
+          'Entretenimiento',
+          'Educación',
+          'Ropa',
+          'Servicios Públicos',
+        ].map(
+          (name) => CategoriasCompanion.insert(
+            nombre: name,
+            naturaleza: 'EGRESO',
+            esPredeterminada: const Value(true),
+            esSistema: const Value(false),
+            createdAt: now,
+          ),
+        );
 
-    final systemExpenseCategories = [
-      DbConstants.categoriaAhorro,
-      DbConstants.categoriaOtros,
-      DbConstants.categoriaAjusteSaldo,
-    ].map(
+    final systemExpenseCategories = DbConstants.categoriasSistemaEgreso.map(
       (name) => CategoriasCompanion.insert(
         nombre: name,
         naturaleza: 'EGRESO',
@@ -197,11 +215,7 @@ class AppDatabase extends _$AppDatabase {
       ),
     );
 
-    final seedIncomeCategories = [
-      'Salario',
-      'Ventas',
-      'Otros Ingresos',
-    ].map(
+    final seedIncomeCategories = ['Salario', 'Ventas', 'Otros Ingresos'].map(
       (name) => CategoriasCompanion.insert(
         nombre: name,
         naturaleza: 'INGRESO',

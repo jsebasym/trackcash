@@ -5,9 +5,12 @@ import '../../features/auth/domain/local_auth_provider.dart';
 import '../../features/auth/presentation/screens/lock_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/options/presentation/screens/options_screen.dart';
+import '../../features/options/presentation/screens/categories_screen.dart';
+import '../../features/accounts/presentation/screens/accounts_screen.dart';
 import '../../features/planning/presentation/screens/planning_screen.dart';
 import '../../features/transactions/presentation/screens/transaction_form_screen.dart';
 import '../../features/transactions/presentation/screens/transactions_screen.dart';
+import '../../features/transactions/presentation/screens/recurring_transactions_screen.dart';
 import '../widgets/app_scaffold.dart';
 
 /// Proveedor del enrutador principal con guard de bloqueo local (PIN / Biometría).
@@ -27,10 +30,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/lock',
-        builder: (context, state) => const LockScreen(),
-      ),
+      GoRoute(path: '/lock', builder: (context, state) => const LockScreen()),
       GoRoute(
         path: '/transactions/new',
         builder: (context, state) {
@@ -56,6 +56,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/transactions',
                 builder: (context, state) => const TransactionsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'recurring',
+                    builder: (context, state) =>
+                        const RecurringTransactionsScreen(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -72,6 +79,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/options',
                 builder: (context, state) => const OptionsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'accounts',
+                    builder: (context, state) => const AccountsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'categories',
+                    builder: (context, state) => const CategoriesScreen(),
+                  ),
+                ],
               ),
             ],
           ),

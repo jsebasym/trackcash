@@ -14,4 +14,14 @@ class CurrencyFormatter {
   static String formatCop(int amount) {
     return _copFormatter.format(amount).replaceAll('\u00A0', ' ').trim();
   }
+
+  /// Convierte un texto ingresado por el usuario a centavos/pesos enteros.
+  ///
+  /// Acepta separadores de miles con punto o coma y descarta cualquier
+  /// símbolo de moneda. Devuelve `null` si no hay un número válido.
+  static int? parseCop(String raw) {
+    final limpio = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (limpio.isEmpty) return null;
+    return int.tryParse(limpio);
+  }
 }

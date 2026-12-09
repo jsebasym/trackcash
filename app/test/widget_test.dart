@@ -46,8 +46,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Tu saldo disponible'), findsOneWidget);
-      expect(find.text('Efectivo'), findsOneWidget);
+      expect(find.text('Balance disponible en cuentas'), findsOneWidget);
+      expect(find.text('1 cuenta activa'), findsOneWidget);
 
       // BottomNavBar items + FAB (+)
       expect(find.text('Inicio'), findsNWidgets(2)); // AppBar + NavBar

@@ -6,6 +6,7 @@ import '../../features/auth/presentation/screens/lock_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/options/presentation/screens/options_screen.dart';
 import '../../features/planning/presentation/screens/planning_screen.dart';
+import '../../features/transactions/presentation/screens/transaction_form_screen.dart';
 import '../../features/transactions/presentation/screens/transactions_screen.dart';
 import '../widgets/app_scaffold.dart';
 
@@ -29,6 +30,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/lock',
         builder: (context, state) => const LockScreen(),
+      ),
+      GoRoute(
+        path: '/transactions/new',
+        builder: (context, state) {
+          final tipoId = int.parse(state.uri.queryParameters['tipoId'] ?? '1');
+          return TransactionFormScreen(tipoTransaccionId: tipoId);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

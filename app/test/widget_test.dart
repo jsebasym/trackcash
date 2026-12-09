@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -27,31 +27,43 @@ class _FakeSecureStorageService extends SecureStorageService {
 }
 
 void main() {
-  testWidgets('Renderiza CashTrackApp con base de datos en memoria', (
-    WidgetTester tester,
-  ) async {
-    await initializeDateFormatting('es_CO');
-    final db = AppDatabase(NativeDatabase.memory());
+  testWidgets(
+    'Renderiza CashTrackApp con BottomNavBar (Inicio, Transacciones, FAB +, Planeación, Ajustes)',
+    (WidgetTester tester) async {
+      await initializeDateFormatting('es_CO');
+      final db = AppDatabase(NativeDatabase.memory());
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(db),
-          secureStorageServiceProvider.overrideWithValue(
-            _FakeSecureStorageService(),
-          ),
-        ],
-        child: const CashTrackApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            secureStorageServiceProvider.overrideWithValue(
+              _FakeSecureStorageService(),
+            ),
+          ],
+          child: const CashTrackApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('CashTrack'), findsOneWidget);
-    expect(find.text('Balance global disponible'), findsOneWidget);
-    expect(find.text('Efectivo'), findsOneWidget);
+      expect(find.text('Tu saldo disponible'), findsOneWidget);
+      expect(find.text('Efectivo'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(Duration.zero);
-    await db.close();
-  });
+      // BottomNavBar items + FAB (+)
+      expect(find.text('Inicio'), findsNWidgets(2)); // AppBar + NavBar
+      expect(find.text('Transacciones'), findsOneWidget);
+      expect(find.text('Planeación'), findsOneWidget);
+      expect(find.text('Ajustes'), findsOneWidget);
+      expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+
+      // Tapping FAB (+) opens quick movement bottom sheet
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Registrar movimiento'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
+      await db.close();
+    },
+  );
 }

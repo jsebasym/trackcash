@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_design_system.dart';
 import '../../domain/local_auth_provider.dart';
 
 /// Pantalla de desbloqueo local mediante PIN o biometría.
@@ -34,30 +35,36 @@ class _LockScreenState extends ConsumerState<LockScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final authState = ref.watch(localAuthProvider);
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpacing.gutterXl),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 360),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.lock_outline, size: 56),
-                  const SizedBox(height: 16),
+                  Icon(Icons.lock_outline, size: 56, color: colors.primary),
+                  const SizedBox(height: AppSpacing.gutterLg),
                   Text(
                     'CashTrack bloqueado',
-                    style: Theme.of(context).textTheme.headlineSmall,
+                    style: AppTypography.headlineLgMobile.copyWith(
+                      color: colors.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
+                  const SizedBox(height: AppSpacing.gutterSm),
+                  Text(
                     'Ingresa tu PIN local para continuar.',
                     textAlign: TextAlign.center,
+                    style: AppTypography.bodyMd.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.gutterXl),
                   TextField(
                     controller: _pinController,
                     keyboardType: TextInputType.number,
@@ -66,11 +73,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                     decoration: InputDecoration(
                       labelText: 'PIN',
                       errorText: _errorMessage,
-                      border: const OutlineInputBorder(),
                     ),
                     onSubmitted: (_) => _submitPin(),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.gutterLg),
                   FilledButton(
                     onPressed: authState.isCurrentlyLockedOut
                         ? null
@@ -78,7 +84,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                     child: const Text('Desbloquear'),
                   ),
                   if (authState.isBiometricsEnabled) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.gutterMd),
                     TextButton.icon(
                       onPressed: () => ref
                           .read(localAuthProvider.notifier)

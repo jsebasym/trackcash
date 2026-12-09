@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/app_design_system.dart';
@@ -30,7 +31,11 @@ class OptionsScreen extends ConsumerWidget {
                     color: colors.onSurfaceVariant,
                   ),
                   title: const Text('Cuentas y medios de pago'),
-                  subtitle: const Text('Administra tus cuentas bancarias y efectivo'),
+                  subtitle: const Text(
+                    'Administra tus cuentas bancarias y efectivo',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/options/accounts'),
                 ),
                 const Divider(),
                 ListTile(
@@ -42,6 +47,8 @@ class OptionsScreen extends ConsumerWidget {
                   subtitle: const Text(
                     'Categorías personalizadas de ingreso y egreso',
                   ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/options/categories'),
                 ),
                 const Divider(),
                 ListTile(

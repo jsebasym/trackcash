@@ -37,9 +37,19 @@ void main() {
     expect(reportTypes, unorderedEquals([1, 2, 4]));
 
     final categories = await db.select(db.categorias).get();
+    final systemEgresos = categories.where(
+      (c) => c.naturaleza == 'EGRESO' && c.esSistema,
+    );
+    expect(systemEgresos, hasLength(5));
     expect(
-      categories.where((c) => c.naturaleza == 'EGRESO' && c.esSistema),
-      hasLength(3),
+      systemEgresos.map((c) => c.nombre),
+      containsAll([
+        DbConstants.categoriaAhorro,
+        DbConstants.categoriaOtros,
+        DbConstants.categoriaAjusteSaldo,
+        DbConstants.categoriaTransferencias,
+        DbConstants.categoriaDeudas,
+      ]),
     );
     expect(
       categories.where((c) => c.naturaleza == 'INGRESO' && c.esSistema),

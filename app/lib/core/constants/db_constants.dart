@@ -19,4 +19,16 @@ class DbConstants {
   static const String categoriaAhorro = 'Ahorro';
   static const String categoriaOtros = 'Otros';
   static const String categoriaAjusteSaldo = 'Ajuste de Saldo';
+  static const String categoriaTransferencias = 'Transferencias';
+  static const String categoriaDeudas = 'Deudas';
+
+  /// Categorías de sistema que deben existir siempre para clasificar los
+  /// movimientos especiales (transferencias, aportes, deudas, reembolsos).
+  static const List<String> categoriasSistemaEgreso = [
+    categoriaAhorro,
+    categoriaOtros,
+    categoriaAjusteSaldo,
+    categoriaTransferencias,
+    categoriaDeudas,
+  ];
 }

@@ -70,21 +70,11 @@ class AppTheme {
       headlineMedium: AppTypography.headlineMd.copyWith(
         color: scheme.onSurface,
       ),
-      titleMedium: AppTypography.titleMd.copyWith(
-        color: scheme.onSurface,
-      ),
-      bodyLarge: AppTypography.bodyMd.copyWith(
-        color: scheme.onSurface,
-      ),
-      bodyMedium: AppTypography.bodyMd.copyWith(
-        color: scheme.onSurface,
-      ),
-      bodySmall: AppTypography.bodySm.copyWith(
-        color: scheme.onSurfaceVariant,
-      ),
-      labelLarge: AppTypography.labelLg.copyWith(
-        color: scheme.onSurface,
-      ),
+      titleMedium: AppTypography.titleMd.copyWith(color: scheme.onSurface),
+      bodyLarge: AppTypography.bodyMd.copyWith(color: scheme.onSurface),
+      bodyMedium: AppTypography.bodyMd.copyWith(color: scheme.onSurface),
+      bodySmall: AppTypography.bodySm.copyWith(color: scheme.onSurfaceVariant),
+      labelLarge: AppTypography.labelLg.copyWith(color: scheme.onSurface),
       labelSmall: AppTypography.labelSm.copyWith(
         color: scheme.onSurfaceVariant,
       ),
@@ -94,6 +84,7 @@ class AppTheme {
   static ThemeData _buildTheme(ColorScheme scheme) {
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppTypography.bodyFontFamily,
       colorScheme: scheme,
       textTheme: _buildTextTheme(scheme),
       scaffoldBackgroundColor: scheme.surface,
@@ -161,6 +152,57 @@ class AppTheme {
         color: scheme.outlineVariant,
         thickness: 1,
         space: 1,
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: scheme.primary,
+          textStyle: AppTypography.labelLg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.full),
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.onSurface,
+        contentTextStyle: AppTypography.bodySm.copyWith(color: scheme.surface),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: AppColors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+        ),
+        titleTextStyle: AppTypography.headlineMd.copyWith(
+          color: scheme.onSurface,
+        ),
+        contentTextStyle: AppTypography.bodyMd.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: scheme.primary,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        indicatorColor: scheme.primary,
+        dividerColor: scheme.outlineVariant,
+        labelStyle: AppTypography.labelLg,
+        unselectedLabelStyle: AppTypography.labelLg.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }

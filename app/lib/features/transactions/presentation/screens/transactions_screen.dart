@@ -82,24 +82,40 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.receipt_long_outlined,
-                            size: 64,
-                            color: colors.onSurfaceVariant,
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: colors.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(AppRadii.lg),
+                              border: Border.all(color: colors.outlineVariant),
+                            ),
+                            child: Icon(
+                              Icons.receipt_long_outlined,
+                              size: 28,
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.gutterLg),
                           Text(
                             'Sin movimientos este mes',
-                            style: AppTypography.titleMd.copyWith(
+                            style: AppTypography.headlineMd.copyWith(
                               color: colors.onSurface,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.gutterSm),
+                          const SizedBox(height: AppSpacing.gutterXs),
                           Text(
-                            'Registra un ingreso, egreso o transferencia.',
+                            'Registra tu primer ingreso o gasto para empezar el mes.',
+                            textAlign: TextAlign.center,
                             style: AppTypography.bodySm.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
+                          ),
+                          const SizedBox(height: AppSpacing.gutterLg),
+                          FilledButton.icon(
+                            onPressed: _nuevoMovimiento,
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('Registrar movimiento'),
                           ),
                         ],
                       ),
@@ -115,8 +131,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     AppSpacing.section + AppSpacing.gutterXl,
                   ),
                   children: [
-                    _ResumenMes(ingresos: ingresos, egresos: egresos),
-                    const SizedBox(height: AppSpacing.gutterXl),
+                    _ResumenMes(
+                      ingresos: ingresos,
+                      egresos: egresos,
+                      count: transactions.length,
+                    ),
+                    const SizedBox(height: AppSpacing.gutterLg),
                     ..._construirLista(transactions),
                   ],
                 );
@@ -132,40 +152,60 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _nuevoMovimiento,
-        tooltip: 'Nuevo movimiento',
-        child: const Icon(Icons.add_rounded),
-      ),
     );
   }
 
   List<Widget> _construirLista(List<TransaccionRow> transactions) {
-    final widgets = <Widget>[];
-    String? diaActual;
+    final colors = context.colors;
+    final dias = <String, List<TransaccionRow>>{};
     for (final transaction in transactions) {
-      final dia = DateFormatter.formatShort(transaction.fecha);
-      if (dia != diaActual) {
-        diaActual = dia;
-        widgets.add(
-          Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpacing.gutterMd,
-              bottom: AppSpacing.gutterSm,
-            ),
-            child: Text(
-              dia,
-              style: AppTypography.labelSm.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-        );
-      }
+      dias
+          .putIfAbsent(
+            DateFormatter.formatDayMonth(transaction.fecha),
+            () => <TransaccionRow>[],
+          )
+          .add(transaction);
+    }
+
+    final widgets = <Widget>[];
+    for (final dia in dias.entries) {
       widgets.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.gutterSm),
-          child: _TransactionTile(transaction: transaction),
+          padding: const EdgeInsets.only(
+            top: AppSpacing.gutterLg,
+            bottom: AppSpacing.gutterSm,
+          ),
+          child: Row(
+            children: [
+              Text(
+                dia.key,
+                style: AppTypography.labelSm.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.gutterMd),
+              Expanded(child: Divider(color: colors.outlineVariant)),
+            ],
+          ),
+        ),
+      );
+      widgets.add(
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Column(
+            children: [
+              for (var index = 0; index < dia.value.length; index++) ...[
+                _TransactionRow(transaction: dia.value[index]),
+                if (index < dia.value.length - 1)
+                  Divider(height: 1, indent: 64, color: colors.outlineVariant),
+              ],
+            ],
+          ),
         ),
       );
     }
@@ -214,7 +254,7 @@ class _MonthSelector extends StatelessWidget {
                 children: [
                   Text(
                     DateFormatter.formatMonthYear(month),
-                    style: AppTypography.titleMd.copyWith(
+                    style: AppTypography.headlineMd.copyWith(
                       color: colors.onSurface,
                     ),
                     textAlign: TextAlign.center,
@@ -224,7 +264,6 @@ class _MonthSelector extends StatelessWidget {
                       'Toca para volver al mes actual',
                       style: AppTypography.bodySm.copyWith(
                         color: colors.onSurfaceVariant,
-                        fontSize: 10,
                       ),
                     ),
                 ],
@@ -243,39 +282,90 @@ class _MonthSelector extends StatelessWidget {
 }
 
 class _ResumenMes extends StatelessWidget {
-  const _ResumenMes({required this.ingresos, required this.egresos});
+  const _ResumenMes({
+    required this.ingresos,
+    required this.egresos,
+    required this.count,
+  });
 
   final int ingresos;
   final int egresos;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Card(
-      color: colors.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.gutterLg),
-        child: Row(
-          children: [
-            Expanded(
-              child: _ResumenItem(
-                label: 'Ingresos',
-                amount: ingresos,
-                color: context.semanticColors.success,
-                icon: Icons.trending_up_rounded,
+    final neto = ingresos - egresos;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.gutterLg),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'Resumen del mes',
+                style: AppTypography.titleMd.copyWith(color: colors.onSurface),
               ),
-            ),
-            Container(width: 1, height: 44, color: colors.outlineVariant),
-            Expanded(
-              child: _ResumenItem(
-                label: 'Egresos',
-                amount: egresos,
-                color: colors.error,
-                icon: Icons.trending_down_rounded,
+              const Spacer(),
+              Text(
+                count == 1 ? '1 movimiento' : '$count movimientos',
+                style: AppTypography.bodySm.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.gutterLg),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _ResumenItem(
+                  label: 'Ingresos',
+                  amount: ingresos,
+                  color: context.semanticColors.success,
+                  icon: Icons.arrow_downward_rounded,
+                ),
+              ),
+              Container(width: 1, height: 40, color: colors.outlineVariant),
+              Expanded(
+                child: _ResumenItem(
+                  label: 'Egresos',
+                  amount: egresos,
+                  color: colors.error,
+                  icon: Icons.arrow_upward_rounded,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.gutterMd),
+          Divider(color: colors.outlineVariant),
+          const SizedBox(height: AppSpacing.gutterMd),
+          Row(
+            children: [
+              Text(
+                'Diferencia del mes',
+                style: AppTypography.bodySm.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                CurrencyFormatter.formatCop(neto),
+                style: AppTypography.titleMd.copyWith(
+                  color: neto < 0 ? colors.error : colors.primary,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -297,35 +387,40 @@ class _ResumenItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 16, color: color),
-            const SizedBox(width: AppSpacing.gutterXs),
-            Text(
-              label,
-              style: AppTypography.bodySm.copyWith(
-                color: colors.onSurfaceVariant,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutterSm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: AppSpacing.gutterXs),
+              Text(
+                label,
+                style: AppTypography.bodySm.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.gutterXs),
-        FittedBox(
-          child: Text(
-            CurrencyFormatter.formatCop(amount),
-            style: AppTypography.titleMd.copyWith(color: color),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: AppSpacing.gutterXs),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              CurrencyFormatter.formatCop(amount),
+              style: AppTypography.titleMd.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _TransactionTile extends StatelessWidget {
-  const _TransactionTile({required this.transaction});
+class _TransactionRow extends StatelessWidget {
+  const _TransactionRow({required this.transaction});
 
   final TransaccionRow transaction;
 
@@ -351,54 +446,85 @@ class _TransactionTile extends StatelessWidget {
         ? Icons.trending_up_rounded
         : Icons.trending_down_rounded;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadii.md),
-      onTap: () => showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => TransactionDetailSheet(transaction: transaction),
-      ),
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: ListTile(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.md),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => TransactionDetailSheet(transaction: transaction),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gutterLg,
+            vertical: AppSpacing.gutterMd,
           ),
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppRadii.md),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          title: Text(
-            transaction.descripcion?.isNotEmpty == true
-                ? transaction.descripcion!
-                : esTransferencia
-                ? 'Transferencia'
-                : esIngreso
-                ? 'Ingreso'
-                : 'Egreso',
-            style: AppTypography.bodyMd.copyWith(color: colors.onSurface),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: Text(
-            '${esTransferencia
-                ? ''
-                : esIngreso
-                ? '+'
-                : '−'}'
-            '${CurrencyFormatter.formatCop(transaction.monto)}',
-            style: AppTypography.labelLg.copyWith(color: color),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(width: AppSpacing.gutterMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      transaction.descripcion?.isNotEmpty == true
+                          ? transaction.descripcion!
+                          : _tipoLabel,
+                      style: AppTypography.bodyMd.copyWith(
+                        color: colors.onSurface,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      _tipoLabel,
+                      style: AppTypography.bodySm.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.gutterSm),
+              Text(
+                '${esTransferencia
+                    ? ''
+                    : esIngreso
+                    ? '+'
+                    : '−'}'
+                '${CurrencyFormatter.formatCop(transaction.monto)}',
+                style: AppTypography.labelLg.copyWith(color: color),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+
+  String get _tipoLabel => switch (transaction.tipoTransaccionId) {
+    DbConstants.tipoIngreso => 'Ingreso',
+    DbConstants.tipoEgreso => 'Gasto',
+    DbConstants.tipoTransferencia => 'Transferencia',
+    DbConstants.tipoReembolso => 'Reembolso',
+    DbConstants.tipoAporteMeta => 'Aporte a meta',
+    DbConstants.tipoRetiroMeta => 'Retiro de meta',
+    DbConstants.tipoPrestamoRecibido => 'Préstamo recibido',
+    DbConstants.tipoPrestamoOtorgado => 'Préstamo otorgado',
+    DbConstants.tipoPagoDeuda => 'Pago de deuda',
+    DbConstants.tipoCobroDeuda => 'Cobro de deuda',
+    _ => 'Movimiento',
+  };
 }
 
 class _TipoMovimientoSheet extends StatelessWidget {

@@ -7,10 +7,7 @@ import '../theme/app_design_system.dart';
 /// Contenedor principal con barra de navegación inferior personalizada:
 /// Inicio, Transacciones, FAB (+), Planeación y Ajustes.
 class AppScaffold extends StatelessWidget {
-  const AppScaffold({
-    required this.navigationShell,
-    super.key,
-  });
+  const AppScaffold({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
@@ -40,9 +37,7 @@ class AppScaffold extends StatelessWidget {
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.surfaceContainerLowest,
-          border: Border(
-            top: BorderSide(color: colors.outlineVariant),
-          ),
+          border: Border(top: BorderSide(color: colors.outlineVariant)),
         ),
         child: SafeArea(
           top: false,
@@ -132,9 +127,7 @@ class _NavBarItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadii.md),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.gutterXs,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.gutterXs),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
@@ -195,11 +188,7 @@ class _CenterAddFab extends StatelessWidget {
           child: SizedBox(
             width: 52,
             height: 52,
-            child: Icon(
-              Icons.add_rounded,
-              size: 28,
-              color: colors.onPrimary,
-            ),
+            child: Icon(Icons.add_rounded, size: 28, color: colors.onPrimary),
           ),
         ),
       ),
@@ -207,82 +196,177 @@ class _CenterAddFab extends StatelessWidget {
   }
 }
 
-class _QuickMovementSheet extends StatelessWidget {
+class _QuickMovementSheet extends StatefulWidget {
   const _QuickMovementSheet();
+
+  @override
+  State<_QuickMovementSheet> createState() => _QuickMovementSheetState();
+}
+
+class _QuickMovementSheetState extends State<_QuickMovementSheet> {
+  bool _verOtros = false;
 
   void _handleAction(BuildContext context, int tipoId) {
     Navigator.of(context).pop();
     context.push('/transactions/new?tipoId=$tipoId');
   }
 
+  void _handleAdjustment(BuildContext context) {
+    Navigator.of(context).pop();
+    context.push('/transactions/adjust-balance');
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final semantic = context.semanticColors;
+    final sinAnimacion = MediaQuery.disableAnimationsOf(context);
 
     return SafeArea(
       top: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.pageMargin,
-          0,
-          AppSpacing.pageMargin,
-          AppSpacing.gutterXl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Registrar movimiento',
-              style: AppTypography.headlineMd.copyWith(
-                color: colors.onSurface,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.gutterXs),
-            Text(
-              'Elige el tipo de operación para añadirlo a tus cuentas.',
-              style: AppTypography.bodySm.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.gutterLg),
-            _QuickActionTile(
-              icon: Icons.arrow_upward_rounded,
-              iconBackground: AppColors.errorContainer,
-              iconColor: AppColors.onErrorContainer,
-              title: 'Registrar gasto',
-              subtitle: 'Egreso en efectivo o cuenta bancaria',
-              onTap: () => _handleAction(context, DbConstants.tipoEgreso),
-            ),
-            const SizedBox(height: AppSpacing.gutterSm),
-            _QuickActionTile(
-              icon: Icons.arrow_downward_rounded,
-              iconBackground: semantic.successContainer,
-              iconColor: semantic.onSuccessContainer,
-              title: 'Registrar ingreso',
-              subtitle: 'Salario, ventas u otros ingresos',
-              onTap: () => _handleAction(context, DbConstants.tipoIngreso),
-            ),
-            const SizedBox(height: AppSpacing.gutterSm),
-            _QuickActionTile(
-              icon: Icons.sync_alt_rounded,
-              iconBackground: colors.primaryContainer,
-              iconColor: colors.onPrimaryContainer,
-              title: 'Transferir entre cuentas',
-              subtitle: 'Movimiento interno sin afectar tus reportes',
-              onTap: () => _handleAction(context, DbConstants.tipoTransferencia),
-            ),
-            const SizedBox(height: AppSpacing.gutterSm),
-            _QuickActionTile(
-              icon: Icons.savings_outlined,
-              iconBackground: colors.secondaryContainer,
-              iconColor: colors.onSecondaryContainer,
-              title: 'Aportar a una meta',
-              subtitle: 'Reserva dinero hacia tus objetivos de ahorro',
-              onTap: () => _handleAction(context, DbConstants.tipoAporteMeta),
-            ),
-          ],
+      child: AnimatedSize(
+        duration: sinAnimacion ? Duration.zero : AppMotion.surfaceEnterDuration,
+        curve: AppMotion.surfaceEnterCurve,
+        alignment: Alignment.topCenter,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageMargin,
+            0,
+            AppSpacing.pageMargin,
+            AppSpacing.gutterXl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_verOtros)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IconButton(
+                      onPressed: () => setState(() => _verOtros = false),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      tooltip: 'Volver',
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    const SizedBox(width: AppSpacing.gutterXs),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Otros movimientos',
+                            style: AppTypography.headlineMd.copyWith(
+                              color: colors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.gutterXs),
+                          Text(
+                            'Metas, deudas y ajustes de saldo.',
+                            style: AppTypography.bodySm.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              else ...[
+                Text(
+                  'Registrar movimiento',
+                  style: AppTypography.headlineMd.copyWith(
+                    color: colors.onSurface,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.gutterXs),
+                Text(
+                  'Elige el tipo de operación para añadirlo a tus cuentas.',
+                  style: AppTypography.bodySm.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.gutterLg),
+              if (!_verOtros) ...[
+                _QuickActionTile(
+                  icon: Icons.arrow_upward_rounded,
+                  iconBackground: AppColors.errorContainer,
+                  iconColor: AppColors.onErrorContainer,
+                  title: 'Registrar gasto',
+                  subtitle: 'Egreso en efectivo o cuenta bancaria',
+                  onTap: () => _handleAction(context, DbConstants.tipoEgreso),
+                ),
+                const SizedBox(height: AppSpacing.gutterSm),
+                _QuickActionTile(
+                  icon: Icons.arrow_downward_rounded,
+                  iconBackground: semantic.successContainer,
+                  iconColor: semantic.onSuccessContainer,
+                  title: 'Registrar ingreso',
+                  subtitle: 'Salario, ventas u otros ingresos',
+                  onTap: () => _handleAction(context, DbConstants.tipoIngreso),
+                ),
+                const SizedBox(height: AppSpacing.gutterSm),
+                _QuickActionTile(
+                  icon: Icons.sync_alt_rounded,
+                  iconBackground: colors.primaryContainer,
+                  iconColor: colors.onPrimaryContainer,
+                  title: 'Transferir entre cuentas',
+                  subtitle: 'Movimiento interno sin afectar tus reportes',
+                  onTap: () =>
+                      _handleAction(context, DbConstants.tipoTransferencia),
+                ),
+                const SizedBox(height: AppSpacing.gutterSm),
+                _QuickActionTile(
+                  icon: Icons.apps_rounded,
+                  iconBackground: colors.surfaceContainer,
+                  iconColor: colors.onSurface,
+                  title: 'Otros movimientos',
+                  subtitle: 'Metas, deudas y ajustes de saldo',
+                  onTap: () => setState(() => _verOtros = true),
+                ),
+              ] else ...[
+                _QuickActionTile(
+                  icon: Icons.savings_outlined,
+                  iconBackground: colors.secondaryContainer,
+                  iconColor: colors.onSecondaryContainer,
+                  title: 'Aporte a meta',
+                  subtitle: 'Reserva dinero hacia un objetivo de ahorro',
+                  onTap: () =>
+                      _handleAction(context, DbConstants.tipoAporteMeta),
+                ),
+                const SizedBox(height: AppSpacing.gutterSm),
+                _QuickActionTile(
+                  icon: Icons.arrow_upward_rounded,
+                  iconBackground: AppColors.errorContainer,
+                  iconColor: AppColors.onErrorContainer,
+                  title: 'Abono a deuda',
+                  subtitle: 'Registra un pago a una deuda por pagar',
+                  onTap: () =>
+                      _handleAction(context, DbConstants.tipoPagoDeuda),
+                ),
+                const SizedBox(height: AppSpacing.gutterSm),
+                _QuickActionTile(
+                  icon: Icons.arrow_downward_rounded,
+                  iconBackground: semantic.successContainer,
+                  iconColor: semantic.onSuccessContainer,
+                  title: 'Cobro de deuda',
+                  subtitle: 'Registra un pago que te hacen',
+                  onTap: () =>
+                      _handleAction(context, DbConstants.tipoCobroDeuda),
+                ),
+                const SizedBox(height: AppSpacing.gutterSm),
+                _QuickActionTile(
+                  icon: Icons.tune_rounded,
+                  iconBackground: colors.primaryContainer,
+                  iconColor: colors.onPrimaryContainer,
+                  title: 'Ajuste de saldo',
+                  subtitle: 'Iguala una cuenta con su saldo real',
+                  onTap: () => _handleAdjustment(context),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -352,10 +436,7 @@ class _QuickActionTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: colors.onSurfaceVariant,
-              ),
+              Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
             ],
           ),
         ),

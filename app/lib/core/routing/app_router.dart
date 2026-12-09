@@ -8,6 +8,7 @@ import '../../features/options/presentation/screens/options_screen.dart';
 import '../../features/options/presentation/screens/categories_screen.dart';
 import '../../features/accounts/presentation/screens/accounts_screen.dart';
 import '../../features/planning/presentation/screens/planning_screen.dart';
+import '../../features/transactions/presentation/screens/balance_adjustment_screen.dart';
 import '../../features/transactions/presentation/screens/transaction_form_screen.dart';
 import '../../features/transactions/presentation/screens/transactions_screen.dart';
 import '../../features/transactions/presentation/screens/recurring_transactions_screen.dart';
@@ -37,6 +38,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final tipoId = int.parse(state.uri.queryParameters['tipoId'] ?? '1');
           return TransactionFormScreen(tipoTransaccionId: tipoId);
         },
+      ),
+      GoRoute(
+        path: '/transactions/adjust-balance',
+        builder: (context, state) => const BalanceAdjustmentScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

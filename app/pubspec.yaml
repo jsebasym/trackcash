@@ -77,6 +77,37 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Tipografías del sistema de diseño (DESIGN.md): Red Hat Display para
+  # cifras y titulares, Commissioner para lectura y etiquetas, Red Hat Mono
+  # para referencias puntuales.
+  fonts:
+    - family: Red Hat Display
+      fonts:
+        - asset: assets/fonts/RedHatDisplay-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/RedHatDisplay-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/RedHatDisplay-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/RedHatDisplay-Bold.ttf
+          weight: 700
+    - family: Commissioner
+      fonts:
+        - asset: assets/fonts/Commissioner-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Commissioner-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Commissioner-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Commissioner-Bold.ttf
+          weight: 700
+    - family: Red Hat Mono
+      fonts:
+        - asset: assets/fonts/RedHatMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/RedHatMono-Medium.ttf
+          weight: 500
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

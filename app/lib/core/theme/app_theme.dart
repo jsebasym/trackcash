@@ -1,62 +1,171 @@
 import 'package:flutter/material.dart';
 
-/// Tokens de color y temas Claro/Oscuro para CashTrack.
+import 'app_design_system.dart';
+
+/// Configuración de temas Claro y Oscuro usando exclusivamente las constantes
+/// definidas en [AppColors], [AppTypography], [AppSpacing] y [AppRadii].
 class AppTheme {
   AppTheme._();
 
-  static const Color primaryColor = Color(0xFF0F766E);
-  static const Color secondaryColor = Color(0xFF0EA5E9);
-  static const Color incomeColor = Color(0xFF16A34A);
-  static const Color expenseColor = Color(0xFFDC2626);
-  static const Color warningColor = Color(0xFFD97706);
+  static const ColorScheme _lightColorScheme = ColorScheme(
+    brightness: Brightness.light,
+    primary: AppColors.lightPrimary,
+    onPrimary: AppColors.lightOnPrimary,
+    primaryContainer: AppColors.lightPrimaryContainer,
+    onPrimaryContainer: AppColors.lightOnPrimaryContainer,
+    secondary: AppColors.lightSecondary,
+    onSecondary: AppColors.lightOnSecondary,
+    secondaryContainer: AppColors.lightSecondaryContainer,
+    onSecondaryContainer: AppColors.lightOnSecondaryContainer,
+    error: AppColors.error,
+    onError: AppColors.onError,
+    errorContainer: AppColors.errorContainer,
+    onErrorContainer: AppColors.onErrorContainer,
+    surface: AppColors.lightSurface,
+    surfaceDim: AppColors.lightSurfaceDim,
+    surfaceContainerLowest: AppColors.lightSurfaceContainerLowest,
+    surfaceContainerLow: AppColors.lightSurfaceContainerLow,
+    surfaceContainer: AppColors.lightSurfaceContainer,
+    surfaceContainerHigh: AppColors.lightSurfaceContainerHigh,
+    onSurface: AppColors.lightOnSurface,
+    onSurfaceVariant: AppColors.lightOnSurfaceVariant,
+    outline: AppColors.lightOutline,
+    outlineVariant: AppColors.lightOutlineVariant,
+  );
 
-  static ThemeData get light {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: primaryColor,
-      brightness: Brightness.light,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-      appBarTheme: AppBarTheme(
-        centerTitle: false,
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
-        elevation: 0,
+  static const ColorScheme _darkColorScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: AppColors.darkPrimary,
+    onPrimary: AppColors.darkOnPrimary,
+    primaryContainer: AppColors.darkPrimaryContainer,
+    onPrimaryContainer: AppColors.darkOnPrimaryContainer,
+    secondary: AppColors.darkSecondary,
+    onSecondary: AppColors.darkOnSecondary,
+    secondaryContainer: AppColors.darkSecondaryContainer,
+    onSecondaryContainer: AppColors.darkOnSecondaryContainer,
+    error: AppColors.error,
+    onError: AppColors.onError,
+    errorContainer: AppColors.errorContainer,
+    onErrorContainer: AppColors.onErrorContainer,
+    surface: AppColors.darkSurface,
+    surfaceDim: AppColors.darkSurfaceDim,
+    surfaceContainerLowest: AppColors.darkSurfaceContainerLowest,
+    surfaceContainerLow: AppColors.darkSurfaceContainerLow,
+    surfaceContainer: AppColors.darkSurfaceContainer,
+    surfaceContainerHigh: AppColors.darkSurfaceContainerHigh,
+    onSurface: AppColors.darkOnSurface,
+    onSurfaceVariant: AppColors.darkOnSurfaceVariant,
+    outline: AppColors.darkOutline,
+    outlineVariant: AppColors.darkOutlineVariant,
+  );
+
+  static TextTheme _buildTextTheme(ColorScheme scheme) {
+    return TextTheme(
+      displayLarge: AppTypography.displayLgMobile.copyWith(
+        color: scheme.onSurface,
       ),
-      cardTheme: CardThemeData(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: colorScheme.outlineVariant),
-        ),
+      headlineLarge: AppTypography.headlineLgMobile.copyWith(
+        color: scheme.onSurface,
+      ),
+      headlineMedium: AppTypography.headlineMd.copyWith(
+        color: scheme.onSurface,
+      ),
+      titleMedium: AppTypography.titleMd.copyWith(
+        color: scheme.onSurface,
+      ),
+      bodyLarge: AppTypography.bodyMd.copyWith(
+        color: scheme.onSurface,
+      ),
+      bodyMedium: AppTypography.bodyMd.copyWith(
+        color: scheme.onSurface,
+      ),
+      bodySmall: AppTypography.bodySm.copyWith(
+        color: scheme.onSurfaceVariant,
+      ),
+      labelLarge: AppTypography.labelLg.copyWith(
+        color: scheme.onSurface,
+      ),
+      labelSmall: AppTypography.labelSm.copyWith(
+        color: scheme.onSurfaceVariant,
       ),
     );
   }
 
-  static ThemeData get dark {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: primaryColor,
-      brightness: Brightness.dark,
-    );
+  static ThemeData _buildTheme(ColorScheme scheme) {
     return ThemeData(
       useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFF0B1120),
+      colorScheme: scheme,
+      textTheme: _buildTextTheme(scheme),
+      scaffoldBackgroundColor: scheme.surface,
+      extensions: const [AppSemanticColors.standard],
       appBarTheme: AppBarTheme(
         centerTitle: false,
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        surfaceTintColor: AppColors.transparent,
         elevation: 0,
+        titleTextStyle: AppTypography.headlineMd.copyWith(
+          color: scheme.onSurface,
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
+        color: scheme.surfaceContainerLow,
+        surfaceTintColor: AppColors.transparent,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          side: BorderSide(color: scheme.outlineVariant),
         ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          textStyle: AppTypography.labelLg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.full),
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gutterXl,
+            vertical: AppSpacing.gutterMd,
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerLow,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surfaceContainerLowest,
+        surfaceTintColor: AppColors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadii.xl),
+          ),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
       ),
     );
   }
+
+  static ThemeData get light => _buildTheme(_lightColorScheme);
+
+  static ThemeData get dark => _buildTheme(_darkColorScheme);
 }
